@@ -1,4 +1,4 @@
-/* --- Generated the 21/3/2024 at 21:38 --- */
+/* --- Generated the 21/3/2024 at 23:12 --- */
 /* --- heptagon compiler, version 1.05.00 (compiled mon. feb. 12 22:46:10 CET 2024) --- */
 /* --- Command line: /usr/local/bin/heptc -target c -s main -hepts line_follower.ept --- */
 
@@ -10,8 +10,20 @@
 #include "pervasives.h"
 #include "mc_ext_types.h"
 typedef enum {
-  Line_follower__St_1_Whiteline,
-  Line_follower__St_1_Blackline
+  Line_follower__St_2_Whiteline,
+  Line_follower__St_2_Blackline
+} Line_follower__st_2;
+
+Line_follower__st_2 Line_follower__st_2_of_string(char* s);
+
+char* string_of_Line_follower__st_2(Line_follower__st_2 x, char* buf);
+
+typedef enum {
+  Line_follower__St_1_Hardright,
+  Line_follower__St_1_Hardleft,
+  Line_follower__St_1_Forwardright,
+  Line_follower__St_1_Forwardleft,
+  Line_follower__St_1_Forward
 } Line_follower__st_1;
 
 Line_follower__st_1 Line_follower__st_1_of_string(char* s);
@@ -39,15 +51,23 @@ static const float Line_follower__ki = 0.000000;
 static const float Line_follower__weights1[4] = {0.400000, 0.300000,
                                                  0.426000, 0.400000};
 
-static const float Line_follower__weights2[4] = {0.400000, 0.300000,
-                                                 0.430000, 0.400000};
+static const float Line_follower__weights2[4] = {0.350000, 0.280000,
+                                                 0.395000, 0.350000};
 
 static const float Line_follower__t_small_pos = 20.000000;
 
 static const float Line_follower__t_small_neg = -20.000000;
 
-static const float Line_follower__t_large_pos = 73.000000;
+static const float Line_follower__t_large_pos = 70.000000;
 
-static const float Line_follower__t_large_neg = -73.000000;
+static const float Line_follower__t_large_neg = -70.000000;
+
+static const float Line_follower__t_small_pos2 = 20.000000;
+
+static const float Line_follower__t_small_neg2 = -20.000000;
+
+static const float Line_follower__t_large_pos2 = -1000.000000;
+
+static const float Line_follower__t_large_neg2 = 1000.000000;
 
 #endif // LINE_FOLLOWER_TYPES_H

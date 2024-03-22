@@ -17,6 +17,8 @@ void setup()
   forward();
   Line_follower__main_reset(&_mem);  
   Serial.begin(115200);
+  //beep_on();
+  // beep_off();
 }
 
 void loop()
@@ -37,17 +39,26 @@ void loop()
   // Serial.print(_res.v_l);
   // Serial.print(" ");
   // Serial.println(_res.v_r);
-  Serial.print(" ");
+  // Serial.print(" ");
   Serial.println(_res.pidValue);
+  Serial.print(" ");
+  Serial.println(_res.dir);
   //delay(1000);
-  if (_res.dir == 0) {
-    forward();
+  if(_res.dir==1) {
+  //beep_on();
   }
-  else if (_res.dir == 1) {
-    left();
+  else{
+    beep_off();
   }
-  else {
-    right();
-  }
+
+  // if (_res.dir == 0) {
+  //   forward();
+  // }
+  // else if (_res.dir == 1) {
+  //   left();
+  // }
+  // else {
+  //   right();
+  // }
   SetSpeed(_res.v_r, _res.v_l);
 }

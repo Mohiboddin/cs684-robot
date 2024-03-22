@@ -1,4 +1,4 @@
-/* --- Generated the 21/3/2024 at 21:38 --- */
+/* --- Generated the 21/3/2024 at 23:12 --- */
 /* --- heptagon compiler, version 1.05.00 (compiled mon. feb. 12 22:46:10 CET 2024) --- */
 /* --- Command line: /usr/local/bin/heptc -target c -s main -hepts line_follower.ept --- */
 
@@ -38,36 +38,58 @@ typedef struct Line_follower__calculateError2_out {
 void Line_follower__calculateError2_step(float sen[5],
                                          Line_follower__calculateError2_out* _out);
 
-typedef struct Line_follower__calculateMotor_mem {
+typedef struct Line_follower__calculateMotor1_mem {
   Line_follower__st ck;
   int pnr;
-  int diR_1;
-  int vr_1;
-  int vl_1;
-} Line_follower__calculateMotor_mem;
+  int diR_2;
+  int vr_2;
+  int vl_2;
+} Line_follower__calculateMotor1_mem;
 
-typedef struct Line_follower__calculateMotor_out {
+typedef struct Line_follower__calculateMotor1_out {
   int v_l;
   int v_r;
   int dir;
-} Line_follower__calculateMotor_out;
+} Line_follower__calculateMotor1_out;
 
-void Line_follower__calculateMotor_reset(Line_follower__calculateMotor_mem* self);
+void Line_follower__calculateMotor1_reset(Line_follower__calculateMotor1_mem* self);
 
-void Line_follower__calculateMotor_step(float pidValue,
-                                        Line_follower__calculateMotor_out* _out,
-                                        Line_follower__calculateMotor_mem* self);
+void Line_follower__calculateMotor1_step(float pidValue,
+                                         Line_follower__calculateMotor1_out* _out,
+                                         Line_follower__calculateMotor1_mem* self);
+
+typedef struct Line_follower__calculateMotor2_mem {
+  Line_follower__st_1 ck;
+  int pnr;
+  int diR_3;
+  int vr_3;
+  int vl_3;
+} Line_follower__calculateMotor2_mem;
+
+typedef struct Line_follower__calculateMotor2_out {
+  int v_l;
+  int v_r;
+  int dir;
+} Line_follower__calculateMotor2_out;
+
+void Line_follower__calculateMotor2_reset(Line_follower__calculateMotor2_mem* self);
+
+void Line_follower__calculateMotor2_step(float pidValue,
+                                         Line_follower__calculateMotor2_out* _out,
+                                         Line_follower__calculateMotor2_mem* self);
 
 typedef struct Line_follower__check_out {
-  int lineswitch;
+  int lineswitch1;
+  int lineswitch2;
 } Line_follower__check_out;
 
 void Line_follower__check_step(float sen[5], Line_follower__check_out* _out);
 
 typedef struct Line_follower__main_mem {
-  Line_follower__st_1 ck;
+  Line_follower__st_2 ck;
   int pnr;
-  Line_follower__calculateMotor_mem calculateMotor;
+  Line_follower__calculateMotor2_mem calculateMotor2;
+  Line_follower__calculateMotor1_mem calculateMotor1;
   Line_follower__calculatePID_mem calculatePID;
 } Line_follower__main_mem;
 
