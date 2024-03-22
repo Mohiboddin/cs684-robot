@@ -3,17 +3,18 @@ open Mc_ext
 const kp: float = 0.3
 const kd: float = 0.3
 const ki: float = 0.0
-const weights1: float^4 = [0.4, 0.3, 0.426, 0.4]
-const weights2: float^4 = [0.35, 0.28, 0.395, 0.35]
+
+const white_weights: float^4 = [0.4, 0.3, 0.426, 0.4]
 const t_small_pos: float = 20.0
 const t_small_neg: float = -.20.0
 const t_large_pos: float = 70.0
 const t_large_neg: float = -.70.0
 
-const t_small_pos2: float = 20.0
-const t_small_neg2: float = -.20.0
-const t_large_pos2: float = -.1000.0
-const t_large_neg2: float = 1000.0
+const black_weights: float^4 = [0.35, 0.28, 0.385, 0.35]
+const t_small_pos2: float = 8.0
+const t_small_neg2: float = -.8.0
+const t_large_pos2: float = 15.0
+const t_large_neg2: float = -.15.0
 
 node calculatePID(error: float) returns (pidValue: float)
 var p,i,d: float;
@@ -24,23 +25,15 @@ let
 	pidValue = (kp*.p) +. (ki*.i) +. (kd*.d);
 tel
 
-node calculateError1(sen: float^5) returns (error: float)
+node calculateError(sen: float^5; weights: float^4) returns (error: float)
 var left_weighted_sum, right_weighted_sum: float;
 let
-	left_weighted_sum = (sen[0] *. weights1[0]) +. (sen[1] *. weights1[1]);
-	right_weighted_sum = (sen[3] *. weights1[2]) +. (sen[4] *. weights1[3]);
+	left_weighted_sum = (sen[0] *. weights[0]) +. (sen[1] *. weights[1]);
+	right_weighted_sum = (sen[3] *. weights[2]) +. (sen[4] *. weights[3]);
 	error = left_weighted_sum -. right_weighted_sum;
 tel
 
-node calculateError2(sen: float^5) returns (error: float)
-var left_weighted_sum, right_weighted_sum: float;
-let
-	left_weighted_sum = (sen[0] *. weights2[0]) +. (sen[1] *. weights2[1]);
-	right_weighted_sum = (sen[3] *. weights2[2]) +. (sen[4] *. weights2[3]);
-	error = left_weighted_sum -. right_weighted_sum;
-tel
-
-node calculateMotor1(pidValue: float) returns (v_l, v_r, dir: int)
+node calculateMotor1(pidValue: float) returns (v_l, v_r, dir, delay_Time_Internal: int)
 var last vl: int; last vr:int; last diR:int;
 let
 	v_l = vl;
@@ -48,35 +41,35 @@ let
 	dir = diR;
 	automaton
 		state Forward
-			do vl=30; vr=30; diR=0;
+			do vl=30; vr=30; diR=0; delay_Time_Internal=0;
 		unless (pidValue >. t_small_pos and pidValue <. t_large_pos) then Forwardleft
 		| (pidValue <. t_small_neg and pidValue >. t_large_neg) then Forwardright
 		| pidValue >. t_large_pos then Hardleft
 		| pidValue <. t_large_neg then Hardright
 		
 		state Forwardleft
-			do vl=0; vr=30; diR=0;
+			do vl=0; vr=30; diR=0;delay_Time_Internal=0;
 		unless (pidValue >. t_small_neg and pidValue <. t_small_pos) then Forward
 		| (pidValue <. t_small_neg and pidValue >. t_large_neg) then Forwardright
 		| pidValue >. t_large_pos then Hardleft
 		| pidValue <. t_large_neg then Hardright
 		
 		state Forwardright
-			do vl=30; vr=0; diR=0;
+			do vl=30; vr=0; diR=0; delay_Time_Internal=0;
 		unless (pidValue >. t_small_neg and pidValue <. t_small_pos) then Forward
 		| (pidValue >. t_small_pos and pidValue <. t_large_pos) then Forwardleft
 		| pidValue >. t_large_pos then Hardleft
 		| pidValue <. t_large_neg then Hardright
 		
 		state Hardleft
-			do vl=130; vr=150; diR=1;
+			do vl=130; vr=150; diR=1; delay_Time_Internal=0;
 		unless (pidValue >. t_small_neg and pidValue <. t_small_pos) then Forward
 		| (pidValue >. t_small_pos and pidValue <. t_large_pos) then Forwardleft
 		| (pidValue <. t_small_neg and pidValue >. t_large_neg) then Forwardright
 		| pidValue <. t_large_neg then Hardright
 		
 		state Hardright
-			do vl=150; vr=130; diR=2;
+			do vl=150; vr=130; diR=2; delay_Time_Internal=0;
 		unless (pidValue >. t_small_neg and pidValue <. t_small_pos) then Forward
 		| (pidValue >. t_small_pos and pidValue <. t_large_pos) then Forwardleft
 		| (pidValue <. t_small_neg and pidValue >. t_large_neg) then Forwardright
@@ -86,8 +79,7 @@ tel
 
 
 
-
-node calculateMotor2(pidValue: float) returns (v_l, v_r, dir: int)
+node calculateMotor2(pidValue: float) returns (v_l, v_r, dir, delay_Time_Internal2: int)
 var last vl: int; last vr:int; last diR:int;
 let
 	v_l = vl;
@@ -95,69 +87,74 @@ let
 	dir = diR;
 	automaton
 		state Forward
-			do vl=30; vr=30; diR=0;
+			do vl=30; vr=30; diR=0; delay_Time_Internal2=0;
+			
 		unless (pidValue >. t_small_pos2 and pidValue <. t_large_pos2) then Forwardright
 		| (pidValue <. t_small_neg2 and pidValue >. t_large_neg2) then Forwardleft
-		| pidValue >. t_large_pos2 then Hardleft
-		| pidValue <. t_large_neg2 then Hardright
+		| pidValue >. t_large_pos2 then Hardright
+		| pidValue <. t_large_neg2 then Hardleft
+
 		
 		state Forwardleft
-			do vl=30; vr=0; diR=0;
-		unless (pidValue >. t_small_neg2 and pidValue <. t_small_pos2) then Forward
-		| (pidValue <. t_small_neg2 and pidValue >. t_large_neg2) then Forwardleft
-		| pidValue >. t_large_pos2 then Hardleft
-		| pidValue <. t_large_neg2 then Hardright
-		
-		state Forwardright
-			do vl=0; vr=30; diR=0;
+			do vl=0; vr=30; diR=0;delay_Time_Internal2=0;
 		unless (pidValue >. t_small_neg2 and pidValue <. t_small_pos2) then Forward
 		| (pidValue >. t_small_pos2 and pidValue <. t_large_pos2) then Forwardright
-		| pidValue >. t_large_pos2 then Hardleft
-		| pidValue <. t_large_neg2 then Hardright
+		| pidValue <. t_large_neg2 then Hardleft
+		| pidValue >. t_large_pos2 then Hardright
+
+		
+		state Forwardright
+			do vl=30; vr=0; diR=0;delay_Time_Internal2=0;
+		unless (pidValue >. t_small_neg2 and pidValue <. t_small_pos2) then Forward
+		| (pidValue <. t_small_neg2 and pidValue >. t_large_neg2) then Forwardleft
+		| pidValue >. t_large_pos2 then Hardright
+		| pidValue <. t_large_neg2 then Hardleft
 		
 		state Hardleft
-			do vl=150; vr=130; diR=1;
+			do vl=0; vr=30; diR=0; delay_Time_Internal2=1;
 		unless (pidValue >. t_small_neg2 and pidValue <. t_small_pos2) then Forward
-		| (pidValue >. t_small_pos2 and pidValue <. t_large_pos2) then Forwardleft
-		| (pidValue <. t_small_neg2 and pidValue >. t_large_neg2) then Forwardright
-		| pidValue <. t_large_neg2 then Hardright
+		| (pidValue <. t_small_neg2 and pidValue >. t_large_neg2) then Forwardleft
+
 		
 		state Hardright
-			do vl=130; vr=150; diR=2;
+			do vl=30; vr=0; diR=0;delay_Time_Internal2=1;
 		unless (pidValue >. t_small_neg2 and pidValue <. t_small_pos2) then Forward
-		| (pidValue >. t_small_pos2 and pidValue <. t_large_pos2) then Forwardleft
-		| (pidValue <. t_small_neg2 and pidValue >. t_large_neg2) then Forwardright
-		| pidValue >. t_large_pos2 then Hardleft
+		| (pidValue >. t_small_pos2 and pidValue <. t_large_pos2) then Forwardright
+		
 	end
+	
 tel
 
 
-
-
-node check(sen: float^5) returns (lineswitch1, lineswitch2: bool)
+node check(sen: float^5) returns (white_switch, black_switch: bool)
 let
-	lineswitch1 = if (sen[0] >. 900.0 and sen[1] >. 900.0 and sen[2] <. 700.0 and sen[4] >. 900.0) then true else false;
-	lineswitch2 = if (sen[0] <. 700.0 and sen[1] <. 700.0 and sen[2] >. 900.0 and sen[4] <. 700.0) then true else false;
+	white_switch = if (sen[0] >. 900.0 and sen[2] <. 700.0 and sen[4] >. 900.0) then true else false;
+	black_switch = if (sen[0] <. 700.0 and sen[1] <. 700.0 and sen[2] >. 900.0 and sen[4] <. 700.0) then true else false;
 tel
 
-node main(sen0, sen1, sen2, sen3, sen4: int) returns (v_l, v_r, dir: int; pidValue: float)
-var sen: float^5; error: float; change1, change2: bool; beeping: int;
+node main(sen0, sen1, sen2, sen3, sen4: int) returns (v_l, v_r, dir: int; pidValue: float; beeping: bool; delay_Time:int)
+var sen: float^5; weights: float^4; error: float; white_switch, white_switch_old, black_switch: bool;
 let
 	sen = [float_of_int(sen0), float_of_int(sen1), float_of_int(sen2), float_of_int(sen3), float_of_int(sen4)];
-	(change1, change2) = check(sen);
+	(white_switch, black_switch) = check(sen);
+	white_switch_old= white_switch;
+	error = calculateError(sen, weights);
 	pidValue = calculatePID(error);
+	
+	delay_time= 0 if (white_switch = white_switch_old) else 1;
 
 	automaton
 		state Whiteline
-			do error = calculateError1(sen);
-		        (v_l, v_r, beeping) = calculateMotor1(pidValue);
-		        dir = 1;
-		unless change1 then Blackline
+			do weights = white_weights;
+		        (v_l, v_r, dir) = calculateMotor1(pidValue);
+		        beeping=false;
+		unless white_switch then Blackline
 		
 		state Blackline
-			do error = calculateError2(sen);
-			(v_l, v_r, beeping) = calculateMotor2(pidValue);
-			dir = 0;
-		unless change2 then Whiteline	
+			do weights = black_weights;
+			(v_l, v_r, dir) = calculateMotor2(pidValue);
+			beeping=true;
+		unless black_switch then Whiteline	
 	end		
 tel
+
