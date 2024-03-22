@@ -1,0 +1,565 @@
+open Mc_ext
+type st_2 = St_2_Whiteline|St_2_Blackline
+type st_1 = St_1_Hardright|St_1_Hardleft|St_1_Forwardright|St_1_Forwardleft|
+  St_1_Forward
+type st = St_Hardright|St_Hardleft|St_Forwardright|St_Forwardleft|St_Forward
+const kp = 0.300000
+const kd = 0.300000
+const ki = 0.000000
+const white_weights = [0.400000, 0.300000, 0.426000, 0.400000]
+const t_small_pos = 20.000000
+const t_small_neg = ~-.(20.000000)
+const t_large_pos = 70.000000
+const t_large_neg = ~-.(70.000000)
+const black_weights = [0.350000, 0.280000, 0.385000, 0.350000]
+const t_small_pos2 = 8.000000
+const t_small_neg2 = ~-.(8.000000)
+const t_large_pos2 = 15.000000
+const t_large_neg2 = ~-.(15.000000)
+node calculatePID(error : float) returns (pidValue : float)
+var d : float; i : float; p : float; v : bool; v_1 : float; v_2 : float;
+    v_3 : bool; v_4 : float; v_5 : float; v_6 : float; v_7 : float;
+    v_8 : float; v_9 : float;
+let
+  pidValue = (v_8 +. v_9);
+  v_9 = (kd *. d);
+  v_8 = (v_6 +. v_7);
+  v_7 = (ki *. i);
+  v_6 = (kp *. p);
+  d = (error -. v_5);
+  v_5 = if v_3 then 0.000000 else v_4;
+  v_4 = pre error;
+  v_3 = true fby false;
+  i = if v then 0.000000 else v_2;
+  v_2 = (v_1 +. error);
+  v_1 = pre i;
+  v = true fby false;
+  p = error
+tel
+
+node calculateError(sen : float^5; weights : float^4) returns (error : float)
+var right_weighted_sum : float; left_weighted_sum : float; v : float;
+    v_10 : float; v_11 : float; v_12 : float; v_13 : float; v_14 : float;
+    v_15 : float; v_16 : float; v_17 : float; v_18 : float; v_19 : float;
+    v_20 : float;
+let
+  error = (left_weighted_sum -. right_weighted_sum);
+  right_weighted_sum = (v_17 +. v_20);
+  v_20 = (v_18 *. v_19);
+  v_19 = weights[3];
+  v_18 = sen[4];
+  v_17 = (v_15 *. v_16);
+  v_16 = weights[2];
+  v_15 = sen[3];
+  left_weighted_sum = (v_11 +. v_14);
+  v_14 = (v_12 *. v_13);
+  v_13 = weights[1];
+  v_12 = sen[1];
+  v_11 = (v *. v_10);
+  v_10 = weights[0];
+  v = sen[0]
+tel
+
+node calculateMotor1(pidValue : float)
+returns (v_l : int; v_r : int; dir : int)
+var diR : int; vr : int; vl : int; vl_2 : int; vr_2 : int; diR_2 : int;
+    pnr : bool; nr : bool; r : bool; ns : st; s : st; ck_1 : st;
+    vl_St_Forward : int; vr_St_Forward : int; diR_St_Forward : int;
+    ns_St_Forward : st; nr_St_Forward : bool; vl_St_Forwardleft : int;
+    vr_St_Forwardleft : int; diR_St_Forwardleft : int;
+    ns_St_Forwardleft : st; nr_St_Forwardleft : bool;
+    vl_St_Forwardright : int; vr_St_Forwardright : int;
+    diR_St_Forwardright : int; ns_St_Forwardright : st;
+    nr_St_Forwardright : bool; vl_St_Hardleft : int; vr_St_Hardleft : int;
+    diR_St_Hardleft : int; ns_St_Hardleft : st; nr_St_Hardleft : bool;
+    vl_St_Hardright : int; vr_St_Hardright : int; diR_St_Hardright : int;
+    ns_St_Hardright : st; nr_St_Hardright : bool; ck : st; s_St_Forward : st;
+    r_St_Forward : bool; s_St_Forwardleft : st; r_St_Forwardleft : bool;
+    s_St_Forwardright : st; r_St_Forwardright : bool; s_St_Hardleft : st;
+    r_St_Hardleft : bool; s_St_Hardright : st; r_St_Hardright : bool;
+    v_80 : bool; v_81 : bool; v_82 : bool; v_83 : bool; v_84 : bool;
+    v_85 : bool; v_86 : bool; v_87 : bool; v_88 : st; v_89 : bool; v_90 : st;
+    v_91 : bool; v_92 : st; v_93 : bool; v_66 : bool; v_67 : bool;
+    v_68 : bool; v_69 : bool; v_70 : bool; v_71 : bool; v_72 : bool;
+    v_73 : bool; v_74 : st; v_75 : bool; v_76 : st; v_77 : bool; v_78 : st;
+    v_79 : bool; v_52 : bool; v_53 : bool; v_54 : bool; v_55 : bool;
+    v_56 : bool; v_57 : bool; v_58 : bool; v_59 : bool; v_60 : st;
+    v_61 : bool; v_62 : st; v_63 : bool; v_64 : st; v_65 : bool; v_36 : bool;
+    v_37 : bool; v_38 : bool; v_39 : bool; v_40 : bool; v_41 : bool;
+    v_42 : bool; v_43 : bool; v_44 : bool; v_45 : bool; v_46 : st;
+    v_47 : bool; v_48 : st; v_49 : bool; v_50 : st; v_51 : bool; v : bool;
+    v_21 : bool; v_22 : bool; v_23 : bool; v_24 : bool; v_25 : bool;
+    v_26 : bool; v_27 : bool; v_28 : bool; v_29 : bool; v_30 : st;
+    v_31 : bool; v_32 : st; v_33 : bool; v_34 : st; v_35 : bool;
+let
+  diR_2 = pre diR;
+  vr_2 = pre vr;
+  vl_2 = pre vl;
+  pnr = false fby nr;
+  ck_1 = s;
+  diR_St_Forward = 0;
+  vr_St_Forward = 30;
+  vl_St_Forward = 30;
+  nr_St_Forward = false;
+  ns_St_Forward = St_Forward;
+  diR_St_Forwardleft = 0;
+  vr_St_Forwardleft = 30;
+  vl_St_Forwardleft = 0;
+  nr_St_Forwardleft = false;
+  ns_St_Forwardleft = St_Forwardleft;
+  diR_St_Forwardright = 0;
+  vr_St_Forwardright = 0;
+  vl_St_Forwardright = 30;
+  nr_St_Forwardright = false;
+  ns_St_Forwardright = St_Forwardright;
+  diR_St_Hardleft = 1;
+  vr_St_Hardleft = 150;
+  vl_St_Hardleft = 130;
+  nr_St_Hardleft = false;
+  ns_St_Hardleft = St_Hardleft;
+  diR_St_Hardright = 2;
+  vr_St_Hardright = 130;
+  vl_St_Hardright = 150;
+  nr_St_Hardright = false;
+  ns_St_Hardright = St_Hardright;
+  vl =
+    merge ck_1
+      (St_Hardright -> vl_St_Hardright)(St_Hardleft -> vl_St_Hardleft)
+      (St_Forwardright -> vl_St_Forwardright)
+      (St_Forwardleft -> vl_St_Forwardleft)(St_Forward -> vl_St_Forward);
+  vr =
+    merge ck_1
+      (St_Hardright -> vr_St_Hardright)(St_Hardleft -> vr_St_Hardleft)
+      (St_Forwardright -> vr_St_Forwardright)
+      (St_Forwardleft -> vr_St_Forwardleft)(St_Forward -> vr_St_Forward);
+  diR =
+    merge ck_1
+      (St_Hardright -> diR_St_Hardright)(St_Hardleft -> diR_St_Hardleft)
+      (St_Forwardright -> diR_St_Forwardright)
+      (St_Forwardleft -> diR_St_Forwardleft)(St_Forward -> diR_St_Forward);
+  ns =
+    merge ck_1
+      (St_Hardright -> ns_St_Hardright)(St_Hardleft -> ns_St_Hardleft)
+      (St_Forwardright -> ns_St_Forwardright)
+      (St_Forwardleft -> ns_St_Forwardleft)(St_Forward -> ns_St_Forward);
+  nr =
+    merge ck_1
+      (St_Hardright -> nr_St_Hardright)(St_Hardleft -> nr_St_Hardleft)
+      (St_Forwardright -> nr_St_Forwardright)
+      (St_Forwardleft -> nr_St_Forwardleft)(St_Forward -> nr_St_Forward);
+  ck = St_Forward fby ns;
+  r_St_Forward = if v_82 then true else v_93;
+  s_St_Forward = if v_82 then St_Forwardleft else v_92;
+  v_93 = if v_85 then true else v_91;
+  v_92 = if v_85 then St_Forwardright else v_90;
+  v_91 = if v_86 then true else v_89;
+  v_90 = if v_86 then St_Hardleft else v_88;
+  v_89 = if v_87 then true else (pnr when St_Forward(ck));
+  v_88 = if v_87 then St_Hardright else St_Forward;
+  v_87 = ((pidValue when St_Forward(ck)) <. t_large_neg);
+  v_86 = ((pidValue when St_Forward(ck)) >. t_large_pos);
+  v_85 = (v_83 & v_84);
+  v_84 = ((pidValue when St_Forward(ck)) >. t_large_neg);
+  v_83 = ((pidValue when St_Forward(ck)) <. t_small_neg);
+  v_82 = (v_80 & v_81);
+  v_81 = ((pidValue when St_Forward(ck)) <. t_large_pos);
+  v_80 = ((pidValue when St_Forward(ck)) >. t_small_pos);
+  r_St_Forwardleft = if v_68 then true else v_79;
+  s_St_Forwardleft = if v_68 then St_Forward else v_78;
+  v_79 = if v_71 then true else v_77;
+  v_78 = if v_71 then St_Forwardright else v_76;
+  v_77 = if v_72 then true else v_75;
+  v_76 = if v_72 then St_Hardleft else v_74;
+  v_75 = if v_73 then true else (pnr when St_Forwardleft(ck));
+  v_74 = if v_73 then St_Hardright else St_Forwardleft;
+  v_73 = ((pidValue when St_Forwardleft(ck)) <. t_large_neg);
+  v_72 = ((pidValue when St_Forwardleft(ck)) >. t_large_pos);
+  v_71 = (v_69 & v_70);
+  v_70 = ((pidValue when St_Forwardleft(ck)) >. t_large_neg);
+  v_69 = ((pidValue when St_Forwardleft(ck)) <. t_small_neg);
+  v_68 = (v_66 & v_67);
+  v_67 = ((pidValue when St_Forwardleft(ck)) <. t_small_pos);
+  v_66 = ((pidValue when St_Forwardleft(ck)) >. t_small_neg);
+  r_St_Forwardright = if v_54 then true else v_65;
+  s_St_Forwardright = if v_54 then St_Forward else v_64;
+  v_65 = if v_57 then true else v_63;
+  v_64 = if v_57 then St_Forwardleft else v_62;
+  v_63 = if v_58 then true else v_61;
+  v_62 = if v_58 then St_Hardleft else v_60;
+  v_61 = if v_59 then true else (pnr when St_Forwardright(ck));
+  v_60 = if v_59 then St_Hardright else St_Forwardright;
+  v_59 = ((pidValue when St_Forwardright(ck)) <. t_large_neg);
+  v_58 = ((pidValue when St_Forwardright(ck)) >. t_large_pos);
+  v_57 = (v_55 & v_56);
+  v_56 = ((pidValue when St_Forwardright(ck)) <. t_large_pos);
+  v_55 = ((pidValue when St_Forwardright(ck)) >. t_small_pos);
+  v_54 = (v_52 & v_53);
+  v_53 = ((pidValue when St_Forwardright(ck)) <. t_small_pos);
+  v_52 = ((pidValue when St_Forwardright(ck)) >. t_small_neg);
+  r_St_Hardleft = if v_38 then true else v_51;
+  s_St_Hardleft = if v_38 then St_Forward else v_50;
+  v_51 = if v_41 then true else v_49;
+  v_50 = if v_41 then St_Forwardleft else v_48;
+  v_49 = if v_44 then true else v_47;
+  v_48 = if v_44 then St_Forwardright else v_46;
+  v_47 = if v_45 then true else (pnr when St_Hardleft(ck));
+  v_46 = if v_45 then St_Hardright else St_Hardleft;
+  v_45 = ((pidValue when St_Hardleft(ck)) <. t_large_neg);
+  v_44 = (v_42 & v_43);
+  v_43 = ((pidValue when St_Hardleft(ck)) >. t_large_neg);
+  v_42 = ((pidValue when St_Hardleft(ck)) <. t_small_neg);
+  v_41 = (v_39 & v_40);
+  v_40 = ((pidValue when St_Hardleft(ck)) <. t_large_pos);
+  v_39 = ((pidValue when St_Hardleft(ck)) >. t_small_pos);
+  v_38 = (v_36 & v_37);
+  v_37 = ((pidValue when St_Hardleft(ck)) <. t_small_pos);
+  v_36 = ((pidValue when St_Hardleft(ck)) >. t_small_neg);
+  r_St_Hardright = if v_22 then true else v_35;
+  s_St_Hardright = if v_22 then St_Forward else v_34;
+  v_35 = if v_25 then true else v_33;
+  v_34 = if v_25 then St_Forwardleft else v_32;
+  v_33 = if v_28 then true else v_31;
+  v_32 = if v_28 then St_Forwardright else v_30;
+  v_31 = if v_29 then true else (pnr when St_Hardright(ck));
+  v_30 = if v_29 then St_Hardleft else St_Hardright;
+  v_29 = ((pidValue when St_Hardright(ck)) >. t_large_pos);
+  v_28 = (v_26 & v_27);
+  v_27 = ((pidValue when St_Hardright(ck)) >. t_large_neg);
+  v_26 = ((pidValue when St_Hardright(ck)) <. t_small_neg);
+  v_25 = (v_23 & v_24);
+  v_24 = ((pidValue when St_Hardright(ck)) <. t_large_pos);
+  v_23 = ((pidValue when St_Hardright(ck)) >. t_small_pos);
+  v_22 = (v & v_21);
+  v_21 = ((pidValue when St_Hardright(ck)) <. t_small_pos);
+  v = ((pidValue when St_Hardright(ck)) >. t_small_neg);
+  s =
+    merge ck
+      (St_Hardright -> s_St_Hardright)(St_Hardleft -> s_St_Hardleft)
+      (St_Forwardright -> s_St_Forwardright)
+      (St_Forwardleft -> s_St_Forwardleft)(St_Forward -> s_St_Forward);
+  r =
+    merge ck
+      (St_Hardright -> r_St_Hardright)(St_Hardleft -> r_St_Hardleft)
+      (St_Forwardright -> r_St_Forwardright)
+      (St_Forwardleft -> r_St_Forwardleft)(St_Forward -> r_St_Forward);
+  dir = diR;
+  v_r = vr;
+  v_l = vl
+tel
+
+node calculateMotor2(pidValue : float)
+returns (v_l : int; v_r : int; dir : int)
+var diR : int; vr : int; vl : int; vl_3 : int; vr_3 : int; diR_3 : int;
+    pnr : bool; nr : bool; r : bool; ns : st_1; s : st_1; ck_2 : st_1;
+    vl_St_1_Forward : int; vr_St_1_Forward : int; diR_St_1_Forward : int;
+    ns_St_1_Forward : st_1; nr_St_1_Forward : bool;
+    vl_St_1_Forwardleft : int; vr_St_1_Forwardleft : int;
+    diR_St_1_Forwardleft : int; ns_St_1_Forwardleft : st_1;
+    nr_St_1_Forwardleft : bool; vl_St_1_Forwardright : int;
+    vr_St_1_Forwardright : int; diR_St_1_Forwardright : int;
+    ns_St_1_Forwardright : st_1; nr_St_1_Forwardright : bool;
+    vl_St_1_Hardleft : int; vr_St_1_Hardleft : int; diR_St_1_Hardleft : int;
+    ns_St_1_Hardleft : st_1; nr_St_1_Hardleft : bool;
+    vl_St_1_Hardright : int; vr_St_1_Hardright : int;
+    diR_St_1_Hardright : int; ns_St_1_Hardright : st_1;
+    nr_St_1_Hardright : bool; ck : st_1; s_St_1_Forward : st_1;
+    r_St_1_Forward : bool; s_St_1_Forwardleft : st_1;
+    r_St_1_Forwardleft : bool; s_St_1_Forwardright : st_1;
+    r_St_1_Forwardright : bool; s_St_1_Hardleft : st_1;
+    r_St_1_Hardleft : bool; s_St_1_Hardright : st_1; r_St_1_Hardright : bool;
+    v_137 : bool; v_138 : bool; v_139 : bool; v_140 : bool; v_141 : bool;
+    v_142 : bool; v_143 : bool; v_144 : bool; v_145 : st_1; v_146 : bool;
+    v_147 : st_1; v_148 : bool; v_149 : st_1; v_150 : bool; v_123 : bool;
+    v_124 : bool; v_125 : bool; v_126 : bool; v_127 : bool; v_128 : bool;
+    v_129 : bool; v_130 : bool; v_131 : st_1; v_132 : bool; v_133 : st_1;
+    v_134 : bool; v_135 : st_1; v_136 : bool; v_109 : bool; v_110 : bool;
+    v_111 : bool; v_112 : bool; v_113 : bool; v_114 : bool; v_115 : bool;
+    v_116 : bool; v_117 : st_1; v_118 : bool; v_119 : st_1; v_120 : bool;
+    v_121 : st_1; v_122 : bool; v_101 : bool; v_102 : bool; v_103 : bool;
+    v_104 : bool; v_105 : bool; v_106 : bool; v_107 : st_1; v_108 : bool;
+    v : bool; v_94 : bool; v_95 : bool; v_96 : bool; v_97 : bool;
+    v_98 : bool; v_99 : st_1; v_100 : bool;
+let
+  diR_3 = pre diR;
+  vr_3 = pre vr;
+  vl_3 = pre vl;
+  pnr = false fby nr;
+  ck_2 = s;
+  diR_St_1_Forward = 0;
+  vr_St_1_Forward = 30;
+  vl_St_1_Forward = 30;
+  nr_St_1_Forward = false;
+  ns_St_1_Forward = St_1_Forward;
+  diR_St_1_Forwardleft = 0;
+  vr_St_1_Forwardleft = 30;
+  vl_St_1_Forwardleft = 0;
+  nr_St_1_Forwardleft = false;
+  ns_St_1_Forwardleft = St_1_Forwardleft;
+  diR_St_1_Forwardright = 0;
+  vr_St_1_Forwardright = 0;
+  vl_St_1_Forwardright = 30;
+  nr_St_1_Forwardright = false;
+  ns_St_1_Forwardright = St_1_Forwardright;
+  diR_St_1_Hardleft = 0;
+  vr_St_1_Hardleft = 30;
+  vl_St_1_Hardleft = 0;
+  nr_St_1_Hardleft = false;
+  ns_St_1_Hardleft = St_1_Hardleft;
+  diR_St_1_Hardright = 0;
+  vr_St_1_Hardright = 0;
+  vl_St_1_Hardright = 30;
+  nr_St_1_Hardright = false;
+  ns_St_1_Hardright = St_1_Hardright;
+  vl =
+    merge ck_2
+      (St_1_Hardright -> vl_St_1_Hardright)
+      (St_1_Hardleft -> vl_St_1_Hardleft)
+      (St_1_Forwardright -> vl_St_1_Forwardright)
+      (St_1_Forwardleft -> vl_St_1_Forwardleft)
+      (St_1_Forward -> vl_St_1_Forward);
+  vr =
+    merge ck_2
+      (St_1_Hardright -> vr_St_1_Hardright)
+      (St_1_Hardleft -> vr_St_1_Hardleft)
+      (St_1_Forwardright -> vr_St_1_Forwardright)
+      (St_1_Forwardleft -> vr_St_1_Forwardleft)
+      (St_1_Forward -> vr_St_1_Forward);
+  diR =
+    merge ck_2
+      (St_1_Hardright -> diR_St_1_Hardright)
+      (St_1_Hardleft -> diR_St_1_Hardleft)
+      (St_1_Forwardright -> diR_St_1_Forwardright)
+      (St_1_Forwardleft -> diR_St_1_Forwardleft)
+      (St_1_Forward -> diR_St_1_Forward);
+  ns =
+    merge ck_2
+      (St_1_Hardright -> ns_St_1_Hardright)
+      (St_1_Hardleft -> ns_St_1_Hardleft)
+      (St_1_Forwardright -> ns_St_1_Forwardright)
+      (St_1_Forwardleft -> ns_St_1_Forwardleft)
+      (St_1_Forward -> ns_St_1_Forward);
+  nr =
+    merge ck_2
+      (St_1_Hardright -> nr_St_1_Hardright)
+      (St_1_Hardleft -> nr_St_1_Hardleft)
+      (St_1_Forwardright -> nr_St_1_Forwardright)
+      (St_1_Forwardleft -> nr_St_1_Forwardleft)
+      (St_1_Forward -> nr_St_1_Forward);
+  ck = St_1_Forward fby ns;
+  r_St_1_Forward = if v_139 then true else v_150;
+  s_St_1_Forward = if v_139 then St_1_Forwardright else v_149;
+  v_150 = if v_142 then true else v_148;
+  v_149 = if v_142 then St_1_Forwardleft else v_147;
+  v_148 = if v_143 then true else v_146;
+  v_147 = if v_143 then St_1_Hardright else v_145;
+  v_146 = if v_144 then true else (pnr when St_1_Forward(ck));
+  v_145 = if v_144 then St_1_Hardleft else St_1_Forward;
+  v_144 = ((pidValue when St_1_Forward(ck)) <. t_large_neg2);
+  v_143 = ((pidValue when St_1_Forward(ck)) >. t_large_pos2);
+  v_142 = (v_140 & v_141);
+  v_141 = ((pidValue when St_1_Forward(ck)) >. t_large_neg2);
+  v_140 = ((pidValue when St_1_Forward(ck)) <. t_small_neg2);
+  v_139 = (v_137 & v_138);
+  v_138 = ((pidValue when St_1_Forward(ck)) <. t_large_pos2);
+  v_137 = ((pidValue when St_1_Forward(ck)) >. t_small_pos2);
+  r_St_1_Forwardleft = if v_125 then true else v_136;
+  s_St_1_Forwardleft = if v_125 then St_1_Forward else v_135;
+  v_136 = if v_128 then true else v_134;
+  v_135 = if v_128 then St_1_Forwardright else v_133;
+  v_134 = if v_129 then true else v_132;
+  v_133 = if v_129 then St_1_Hardleft else v_131;
+  v_132 = if v_130 then true else (pnr when St_1_Forwardleft(ck));
+  v_131 = if v_130 then St_1_Hardright else St_1_Forwardleft;
+  v_130 = ((pidValue when St_1_Forwardleft(ck)) >. t_large_pos2);
+  v_129 = ((pidValue when St_1_Forwardleft(ck)) <. t_large_neg2);
+  v_128 = (v_126 & v_127);
+  v_127 = ((pidValue when St_1_Forwardleft(ck)) <. t_large_pos2);
+  v_126 = ((pidValue when St_1_Forwardleft(ck)) >. t_small_pos2);
+  v_125 = (v_123 & v_124);
+  v_124 = ((pidValue when St_1_Forwardleft(ck)) <. t_small_pos2);
+  v_123 = ((pidValue when St_1_Forwardleft(ck)) >. t_small_neg2);
+  r_St_1_Forwardright = if v_111 then true else v_122;
+  s_St_1_Forwardright = if v_111 then St_1_Forward else v_121;
+  v_122 = if v_114 then true else v_120;
+  v_121 = if v_114 then St_1_Forwardleft else v_119;
+  v_120 = if v_115 then true else v_118;
+  v_119 = if v_115 then St_1_Hardright else v_117;
+  v_118 = if v_116 then true else (pnr when St_1_Forwardright(ck));
+  v_117 = if v_116 then St_1_Hardleft else St_1_Forwardright;
+  v_116 = ((pidValue when St_1_Forwardright(ck)) <. t_large_neg2);
+  v_115 = ((pidValue when St_1_Forwardright(ck)) >. t_large_pos2);
+  v_114 = (v_112 & v_113);
+  v_113 = ((pidValue when St_1_Forwardright(ck)) >. t_large_neg2);
+  v_112 = ((pidValue when St_1_Forwardright(ck)) <. t_small_neg2);
+  v_111 = (v_109 & v_110);
+  v_110 = ((pidValue when St_1_Forwardright(ck)) <. t_small_pos2);
+  v_109 = ((pidValue when St_1_Forwardright(ck)) >. t_small_neg2);
+  r_St_1_Hardleft = if v_103 then true else v_108;
+  s_St_1_Hardleft = if v_103 then St_1_Forward else v_107;
+  v_108 = if v_106 then true else (pnr when St_1_Hardleft(ck));
+  v_107 = if v_106 then St_1_Forwardleft else St_1_Hardleft;
+  v_106 = (v_104 & v_105);
+  v_105 = ((pidValue when St_1_Hardleft(ck)) >. t_large_neg2);
+  v_104 = ((pidValue when St_1_Hardleft(ck)) <. t_small_neg2);
+  v_103 = (v_101 & v_102);
+  v_102 = ((pidValue when St_1_Hardleft(ck)) <. t_small_pos2);
+  v_101 = ((pidValue when St_1_Hardleft(ck)) >. t_small_neg2);
+  r_St_1_Hardright = if v_95 then true else v_100;
+  s_St_1_Hardright = if v_95 then St_1_Forward else v_99;
+  v_100 = if v_98 then true else (pnr when St_1_Hardright(ck));
+  v_99 = if v_98 then St_1_Forwardright else St_1_Hardright;
+  v_98 = (v_96 & v_97);
+  v_97 = ((pidValue when St_1_Hardright(ck)) <. t_large_pos2);
+  v_96 = ((pidValue when St_1_Hardright(ck)) >. t_small_pos2);
+  v_95 = (v & v_94);
+  v_94 = ((pidValue when St_1_Hardright(ck)) <. t_small_pos2);
+  v = ((pidValue when St_1_Hardright(ck)) >. t_small_neg2);
+  s =
+    merge ck
+      (St_1_Hardright -> s_St_1_Hardright)(St_1_Hardleft -> s_St_1_Hardleft)
+      (St_1_Forwardright -> s_St_1_Forwardright)
+      (St_1_Forwardleft -> s_St_1_Forwardleft)
+      (St_1_Forward -> s_St_1_Forward);
+  r =
+    merge ck
+      (St_1_Hardright -> r_St_1_Hardright)(St_1_Hardleft -> r_St_1_Hardleft)
+      (St_1_Forwardright -> r_St_1_Forwardright)
+      (St_1_Forwardleft -> r_St_1_Forwardleft)
+      (St_1_Forward -> r_St_1_Forward);
+  dir = diR;
+  v_r = vr;
+  v_l = vl
+tel
+
+node check(sen : float^5) returns (white_switch : bool; black_switch : bool)
+var v : float; v_151 : bool; v_152 : float; v_153 : bool; v_154 : bool;
+    v_155 : float; v_156 : bool; v_157 : bool; v_158 : float; v_159 : bool;
+    v_160 : float; v_161 : bool; v_162 : bool; v_163 : float; v_164 : bool;
+    v_165 : bool; v_166 : float; v_167 : bool; v_168 : bool;
+let
+  black_switch = if v_168 then true else false;
+  v_168 = (v_165 & v_167);
+  v_167 = (v_166 <. 700.000000);
+  v_166 = sen[4];
+  v_165 = (v_162 & v_164);
+  v_164 = (v_163 >. 900.000000);
+  v_163 = sen[2];
+  v_162 = (v_159 & v_161);
+  v_161 = (v_160 <. 700.000000);
+  v_160 = sen[1];
+  v_159 = (v_158 <. 700.000000);
+  v_158 = sen[0];
+  white_switch = if v_157 then true else false;
+  v_157 = (v_154 & v_156);
+  v_156 = (v_155 >. 900.000000);
+  v_155 = sen[4];
+  v_154 = (v_151 & v_153);
+  v_153 = (v_152 <. 700.000000);
+  v_152 = sen[2];
+  v_151 = (v >. 900.000000);
+  v = sen[0]
+tel
+
+node main(sen0 : int; sen1 : int; sen2 : int; sen3 : int; sen4 : int)
+returns (v_l : int; v_r : int; dir : int; pidValue : float; beeping : bool;
+          delay_Time : int)
+var black_switch : bool; white_switch : bool; error : float;
+    weights : float^4; sen : float^5; pnr : bool; nr : bool; r : bool;
+    ns : st_2; s : st_2; v : float; v_169 : float; v_170 : float;
+    v_171 : float; v_172 : float; v_173 : bool; v_174 : bool; v_175 : bool;
+    v_176 : int; ck_3 : st_2; v_l_St_2_Whiteline : int;
+    v_r_St_2_Whiteline : int; dir_St_2_Whiteline : int;
+    beeping_St_2_Whiteline : bool; weights_St_2_Whiteline : float^4;
+    ns_St_2_Whiteline : st_2; nr_St_2_Whiteline : bool;
+    v_l_St_2_Blackline : int; v_r_St_2_Blackline : int;
+    dir_St_2_Blackline : int; beeping_St_2_Blackline : bool;
+    weights_St_2_Blackline : float^4; ns_St_2_Blackline : st_2;
+    nr_St_2_Blackline : bool; r_2 : bool; r_1 : bool; ck : st_2;
+    s_St_2_Whiteline : st_2; r_St_2_Whiteline : bool;
+    s_St_2_Blackline : st_2; r_St_2_Blackline : bool;
+let
+  pnr = false fby nr;
+  ck_3 = s;
+  beeping_St_2_Whiteline = false;
+  (v_l_St_2_Whiteline, v_r_St_2_Whiteline, dir_St_2_Whiteline) =
+    calculateMotor1((pidValue when St_2_Whiteline(ck_3))) every r_2;
+  weights_St_2_Whiteline = white_weights;
+  nr_St_2_Whiteline = false;
+  ns_St_2_Whiteline = St_2_Whiteline;
+  r_2 = (r when St_2_Whiteline(ck_3));
+  beeping_St_2_Blackline = true;
+  (v_l_St_2_Blackline, v_r_St_2_Blackline, dir_St_2_Blackline) =
+    calculateMotor2((pidValue when St_2_Blackline(ck_3))) every r_1;
+  weights_St_2_Blackline = black_weights;
+  nr_St_2_Blackline = false;
+  ns_St_2_Blackline = St_2_Blackline;
+  r_1 = (r when St_2_Blackline(ck_3));
+  v_l =
+    merge ck_3
+      (St_2_Blackline -> v_l_St_2_Blackline)
+      (St_2_Whiteline -> v_l_St_2_Whiteline);
+  v_r =
+    merge ck_3
+      (St_2_Blackline -> v_r_St_2_Blackline)
+      (St_2_Whiteline -> v_r_St_2_Whiteline);
+  dir =
+    merge ck_3
+      (St_2_Blackline -> dir_St_2_Blackline)
+      (St_2_Whiteline -> dir_St_2_Whiteline);
+  beeping =
+    merge ck_3
+      (St_2_Blackline -> beeping_St_2_Blackline)
+      (St_2_Whiteline -> beeping_St_2_Whiteline);
+  weights =
+    merge ck_3
+      (St_2_Blackline -> weights_St_2_Blackline)
+      (St_2_Whiteline -> weights_St_2_Whiteline);
+  ns =
+    merge ck_3
+      (St_2_Blackline -> ns_St_2_Blackline)
+      (St_2_Whiteline -> ns_St_2_Whiteline);
+  nr =
+    merge ck_3
+      (St_2_Blackline -> nr_St_2_Blackline)
+      (St_2_Whiteline -> nr_St_2_Whiteline);
+  ck = St_2_Whiteline fby ns;
+  r_St_2_Whiteline =
+    if (white_switch when St_2_Whiteline(ck))
+    then true
+    else (pnr when St_2_Whiteline(ck));
+  s_St_2_Whiteline =
+    if (white_switch when St_2_Whiteline(ck))
+    then St_2_Blackline
+    else St_2_Whiteline;
+  r_St_2_Blackline =
+    if (black_switch when St_2_Blackline(ck))
+    then true
+    else (pnr when St_2_Blackline(ck));
+  s_St_2_Blackline =
+    if (black_switch when St_2_Blackline(ck))
+    then St_2_Whiteline
+    else St_2_Blackline;
+  s =
+    merge ck
+      (St_2_Blackline -> s_St_2_Blackline)
+      (St_2_Whiteline -> s_St_2_Whiteline);
+  r =
+    merge ck
+      (St_2_Blackline -> r_St_2_Blackline)
+      (St_2_Whiteline -> r_St_2_Whiteline);
+  delay_Time = if v_173 then 0 else v_176;
+  v_176 = if v_175 then 0 else 1;
+  v_175 = (white_switch = v_174);
+  v_174 = pre white_switch;
+  v_173 = true fby false;
+  pidValue = calculatePID(error);
+  error = calculateError(sen, weights);
+  (white_switch, black_switch) = check(sen);
+  sen = [v; v_169; v_170; v_171; v_172];
+  v_172 = Mc_ext.float_of_int(sen4);
+  v_171 = Mc_ext.float_of_int(sen3);
+  v_170 = Mc_ext.float_of_int(sen2);
+  v_169 = Mc_ext.float_of_int(sen1);
+  v = Mc_ext.float_of_int(sen0)
+tel
+

@@ -1,4 +1,4 @@
-/* --- Generated the 22/3/2024 at 23:17 --- */
+/* --- Generated the 23/3/2024 at 0:34 --- */
 /* --- heptagon compiler, version 1.05.00 (compiled mon. feb. 12 22:46:10 CET 2024) --- */
 /* --- Command line: /usr/local/bin/heptc -target c -s main -hepts line_follower.ept --- */
 
@@ -43,7 +43,6 @@ typedef struct Line_follower__calculateMotor1_out {
   int v_l;
   int v_r;
   int dir;
-  int delay_Time_Internal;
 } Line_follower__calculateMotor1_out;
 
 void Line_follower__calculateMotor1_reset(Line_follower__calculateMotor1_mem* self);
@@ -64,7 +63,6 @@ typedef struct Line_follower__calculateMotor2_out {
   int v_l;
   int v_r;
   int dir;
-  int delay_Time_Internal2;
 } Line_follower__calculateMotor2_out;
 
 void Line_follower__calculateMotor2_reset(Line_follower__calculateMotor2_mem* self);
@@ -82,6 +80,8 @@ void Line_follower__check_step(float sen[5], Line_follower__check_out* _out);
 
 typedef struct Line_follower__main_mem {
   Line_follower__st_2 ck;
+  int v_174;
+  int v_173;
   int pnr;
   Line_follower__calculateMotor2_mem calculateMotor2;
   Line_follower__calculateMotor1_mem calculateMotor1;

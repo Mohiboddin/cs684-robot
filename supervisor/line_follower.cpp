@@ -1,4 +1,4 @@
-/* --- Generated the 22/3/2024 at 23:17 --- */
+/* --- Generated the 23/3/2024 at 0:34 --- */
 /* --- heptagon compiler, version 1.05.00 (compiled mon. feb. 12 22:46:10 CET 2024) --- */
 /* --- Command line: /usr/local/bin/heptc -target c -s main -hepts line_follower.ept --- */
 
@@ -181,31 +181,26 @@ void Line_follower__calculateMotor1_step(float pidValue,
   int diR_St_Hardright;
   int vr_St_Hardright;
   int vl_St_Hardright;
-  int delay_Time_Internal_St_Hardright;
   int nr_St_Hardleft;
   Line_follower__st ns_St_Hardleft;
   int diR_St_Hardleft;
   int vr_St_Hardleft;
   int vl_St_Hardleft;
-  int delay_Time_Internal_St_Hardleft;
   int nr_St_Forwardright;
   Line_follower__st ns_St_Forwardright;
   int diR_St_Forwardright;
   int vr_St_Forwardright;
   int vl_St_Forwardright;
-  int delay_Time_Internal_St_Forwardright;
   int nr_St_Forwardleft;
   Line_follower__st ns_St_Forwardleft;
   int diR_St_Forwardleft;
   int vr_St_Forwardleft;
   int vl_St_Forwardleft;
-  int delay_Time_Internal_St_Forwardleft;
   int nr_St_Forward;
   Line_follower__st ns_St_Forward;
   int diR_St_Forward;
   int vr_St_Forward;
   int vl_St_Forward;
-  int delay_Time_Internal_St_Forward;
   Line_follower__st ck_1;
   Line_follower__st s;
   Line_follower__st ns;
@@ -425,13 +420,11 @@ void Line_follower__calculateMotor1_step(float pidValue,
   ck_1 = s;
   switch (ck_1) {
     case Line_follower__St_Forward:
-      delay_Time_Internal_St_Forward = 0;
       diR_St_Forward = 0;
       vr_St_Forward = 30;
       vl_St_Forward = 30;
       nr_St_Forward = false;
       ns_St_Forward = Line_follower__St_Forward;
-      _out->delay_Time_Internal = delay_Time_Internal_St_Forward;
       vl = vl_St_Forward;
       vr = vr_St_Forward;
       diR = diR_St_Forward;
@@ -439,13 +432,11 @@ void Line_follower__calculateMotor1_step(float pidValue,
       nr = nr_St_Forward;
       break;
     case Line_follower__St_Forwardleft:
-      delay_Time_Internal_St_Forwardleft = 0;
       diR_St_Forwardleft = 0;
       vr_St_Forwardleft = 30;
       vl_St_Forwardleft = 0;
       nr_St_Forwardleft = false;
       ns_St_Forwardleft = Line_follower__St_Forwardleft;
-      _out->delay_Time_Internal = delay_Time_Internal_St_Forwardleft;
       vl = vl_St_Forwardleft;
       vr = vr_St_Forwardleft;
       diR = diR_St_Forwardleft;
@@ -453,13 +444,11 @@ void Line_follower__calculateMotor1_step(float pidValue,
       nr = nr_St_Forwardleft;
       break;
     case Line_follower__St_Forwardright:
-      delay_Time_Internal_St_Forwardright = 0;
       diR_St_Forwardright = 0;
       vr_St_Forwardright = 0;
       vl_St_Forwardright = 30;
       nr_St_Forwardright = false;
       ns_St_Forwardright = Line_follower__St_Forwardright;
-      _out->delay_Time_Internal = delay_Time_Internal_St_Forwardright;
       vl = vl_St_Forwardright;
       vr = vr_St_Forwardright;
       diR = diR_St_Forwardright;
@@ -467,13 +456,11 @@ void Line_follower__calculateMotor1_step(float pidValue,
       nr = nr_St_Forwardright;
       break;
     case Line_follower__St_Hardleft:
-      delay_Time_Internal_St_Hardleft = 0;
       diR_St_Hardleft = 1;
       vr_St_Hardleft = 150;
       vl_St_Hardleft = 130;
       nr_St_Hardleft = false;
       ns_St_Hardleft = Line_follower__St_Hardleft;
-      _out->delay_Time_Internal = delay_Time_Internal_St_Hardleft;
       vl = vl_St_Hardleft;
       vr = vr_St_Hardleft;
       diR = diR_St_Hardleft;
@@ -481,13 +468,11 @@ void Line_follower__calculateMotor1_step(float pidValue,
       nr = nr_St_Hardleft;
       break;
     case Line_follower__St_Hardright:
-      delay_Time_Internal_St_Hardright = 0;
       diR_St_Hardright = 2;
       vr_St_Hardright = 130;
       vl_St_Hardright = 150;
       nr_St_Hardright = false;
       ns_St_Hardright = Line_follower__St_Hardright;
-      _out->delay_Time_Internal = delay_Time_Internal_St_Hardright;
       vl = vl_St_Hardright;
       vr = vr_St_Hardright;
       diR = diR_St_Hardright;
@@ -589,31 +574,26 @@ void Line_follower__calculateMotor2_step(float pidValue,
   int diR_St_1_Hardright;
   int vr_St_1_Hardright;
   int vl_St_1_Hardright;
-  int delay_Time_Internal2_St_1_Hardright;
   int nr_St_1_Hardleft;
   Line_follower__st_1 ns_St_1_Hardleft;
   int diR_St_1_Hardleft;
   int vr_St_1_Hardleft;
   int vl_St_1_Hardleft;
-  int delay_Time_Internal2_St_1_Hardleft;
   int nr_St_1_Forwardright;
   Line_follower__st_1 ns_St_1_Forwardright;
   int diR_St_1_Forwardright;
   int vr_St_1_Forwardright;
   int vl_St_1_Forwardright;
-  int delay_Time_Internal2_St_1_Forwardright;
   int nr_St_1_Forwardleft;
   Line_follower__st_1 ns_St_1_Forwardleft;
   int diR_St_1_Forwardleft;
   int vr_St_1_Forwardleft;
   int vl_St_1_Forwardleft;
-  int delay_Time_Internal2_St_1_Forwardleft;
   int nr_St_1_Forward;
   Line_follower__st_1 ns_St_1_Forward;
   int diR_St_1_Forward;
   int vr_St_1_Forward;
   int vl_St_1_Forward;
-  int delay_Time_Internal2_St_1_Forward;
   Line_follower__st_1 ck_2;
   Line_follower__st_1 s;
   Line_follower__st_1 ns;
@@ -797,13 +777,11 @@ void Line_follower__calculateMotor2_step(float pidValue,
   ck_2 = s;
   switch (ck_2) {
     case Line_follower__St_1_Forward:
-      delay_Time_Internal2_St_1_Forward = 0;
       diR_St_1_Forward = 0;
       vr_St_1_Forward = 30;
       vl_St_1_Forward = 30;
       nr_St_1_Forward = false;
       ns_St_1_Forward = Line_follower__St_1_Forward;
-      _out->delay_Time_Internal2 = delay_Time_Internal2_St_1_Forward;
       vl = vl_St_1_Forward;
       vr = vr_St_1_Forward;
       diR = diR_St_1_Forward;
@@ -811,13 +789,11 @@ void Line_follower__calculateMotor2_step(float pidValue,
       nr = nr_St_1_Forward;
       break;
     case Line_follower__St_1_Forwardleft:
-      delay_Time_Internal2_St_1_Forwardleft = 0;
       diR_St_1_Forwardleft = 0;
       vr_St_1_Forwardleft = 30;
       vl_St_1_Forwardleft = 0;
       nr_St_1_Forwardleft = false;
       ns_St_1_Forwardleft = Line_follower__St_1_Forwardleft;
-      _out->delay_Time_Internal2 = delay_Time_Internal2_St_1_Forwardleft;
       vl = vl_St_1_Forwardleft;
       vr = vr_St_1_Forwardleft;
       diR = diR_St_1_Forwardleft;
@@ -825,13 +801,11 @@ void Line_follower__calculateMotor2_step(float pidValue,
       nr = nr_St_1_Forwardleft;
       break;
     case Line_follower__St_1_Forwardright:
-      delay_Time_Internal2_St_1_Forwardright = 0;
       diR_St_1_Forwardright = 0;
       vr_St_1_Forwardright = 0;
       vl_St_1_Forwardright = 30;
       nr_St_1_Forwardright = false;
       ns_St_1_Forwardright = Line_follower__St_1_Forwardright;
-      _out->delay_Time_Internal2 = delay_Time_Internal2_St_1_Forwardright;
       vl = vl_St_1_Forwardright;
       vr = vr_St_1_Forwardright;
       diR = diR_St_1_Forwardright;
@@ -839,13 +813,11 @@ void Line_follower__calculateMotor2_step(float pidValue,
       nr = nr_St_1_Forwardright;
       break;
     case Line_follower__St_1_Hardleft:
-      delay_Time_Internal2_St_1_Hardleft = 1;
       diR_St_1_Hardleft = 0;
       vr_St_1_Hardleft = 30;
       vl_St_1_Hardleft = 0;
       nr_St_1_Hardleft = false;
       ns_St_1_Hardleft = Line_follower__St_1_Hardleft;
-      _out->delay_Time_Internal2 = delay_Time_Internal2_St_1_Hardleft;
       vl = vl_St_1_Hardleft;
       vr = vr_St_1_Hardleft;
       diR = diR_St_1_Hardleft;
@@ -853,13 +825,11 @@ void Line_follower__calculateMotor2_step(float pidValue,
       nr = nr_St_1_Hardleft;
       break;
     case Line_follower__St_1_Hardright:
-      delay_Time_Internal2_St_1_Hardright = 1;
       diR_St_1_Hardright = 0;
       vr_St_1_Hardright = 0;
       vl_St_1_Hardright = 30;
       nr_St_1_Hardright = false;
       ns_St_1_Hardright = Line_follower__St_1_Hardright;
-      _out->delay_Time_Internal2 = delay_Time_Internal2_St_1_Hardright;
       vl = vl_St_1_Hardright;
       vr = vr_St_1_Hardright;
       diR = diR_St_1_Hardright;
@@ -937,6 +907,7 @@ void Line_follower__main_reset(Line_follower__main_mem* self) {
   Line_follower__calculateMotor2_reset(&self->calculateMotor2);
   self->pnr = false;
   self->ck = Line_follower__St_2_Whiteline;
+  self->v_173 = true;
 }
 
 void Line_follower__main_step(int sen0, int sen1, int sen2, int sen3,
@@ -958,7 +929,6 @@ void Line_follower__main_step(int sen0, int sen1, int sen2, int sen3,
   int nr_St_2_Blackline;
   Line_follower__st_2 ns_St_2_Blackline;
   float weights_St_2_Blackline[4];
-  int delay_Time_St_2_Blackline;
   int beeping_St_2_Blackline;
   int dir_St_2_Blackline;
   int v_r_St_2_Blackline;
@@ -966,12 +936,13 @@ void Line_follower__main_step(int sen0, int sen1, int sen2, int sen3,
   int nr_St_2_Whiteline;
   Line_follower__st_2 ns_St_2_Whiteline;
   float weights_St_2_Whiteline[4];
-  int delay_Time_St_2_Whiteline;
   int beeping_St_2_Whiteline;
   int dir_St_2_Whiteline;
   int v_r_St_2_Whiteline;
   int v_l_St_2_Whiteline;
   Line_follower__st_2 ck_3;
+  int v_176;
+  int v_175;
   float v_172;
   float v_171;
   float v_170;
@@ -1004,6 +975,17 @@ void Line_follower__main_step(int sen0, int sen1, int sen2, int sen3,
   Line_follower__check_step(sen, &Line_follower__check_out_st);
   white_switch = Line_follower__check_out_st.white_switch;
   black_switch = Line_follower__check_out_st.black_switch;
+  v_175 = (white_switch==self->v_174);
+  if (v_175) {
+    v_176 = 0;
+  } else {
+    v_176 = 1;
+  };
+  if (self->v_173) {
+    _out->delay_Time = 0;
+  } else {
+    _out->delay_Time = v_176;
+  };
   switch (self->ck) {
     case Line_follower__St_2_Whiteline:
       if (white_switch) {
@@ -1091,11 +1073,9 @@ void Line_follower__main_step(int sen0, int sen1, int sen2, int sen3,
       v_l_St_2_Whiteline = Line_follower__calculateMotor1_out_st.v_l;
       v_r_St_2_Whiteline = Line_follower__calculateMotor1_out_st.v_r;
       dir_St_2_Whiteline = Line_follower__calculateMotor1_out_st.dir;
-      delay_Time_St_2_Whiteline = Line_follower__calculateMotor1_out_st.delay_Time_Internal;
       _out->v_l = v_l_St_2_Whiteline;
       _out->v_r = v_r_St_2_Whiteline;
       _out->dir = dir_St_2_Whiteline;
-      _out->delay_Time = delay_Time_St_2_Whiteline;
       break;
     case Line_follower__St_2_Blackline:
       if (r_1) {
@@ -1107,16 +1087,16 @@ void Line_follower__main_step(int sen0, int sen1, int sen2, int sen3,
       v_l_St_2_Blackline = Line_follower__calculateMotor2_out_st.v_l;
       v_r_St_2_Blackline = Line_follower__calculateMotor2_out_st.v_r;
       dir_St_2_Blackline = Line_follower__calculateMotor2_out_st.dir;
-      delay_Time_St_2_Blackline = Line_follower__calculateMotor2_out_st.delay_Time_Internal2;
       _out->v_l = v_l_St_2_Blackline;
       _out->v_r = v_r_St_2_Blackline;
       _out->dir = dir_St_2_Blackline;
-      _out->delay_Time = delay_Time_St_2_Blackline;
       break;
     default:
       break;
   };
   self->pnr = nr;
-  self->ck = ns;;
+  self->ck = ns;
+  self->v_174 = white_switch;
+  self->v_173 = false;;
 }
 
