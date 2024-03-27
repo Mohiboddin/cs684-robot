@@ -1,5 +1,5 @@
-/* --- Generated the 23/3/2024 at 0:34 --- */
-/* --- heptagon compiler, version 1.05.00 (compiled mon. feb. 12 22:46:10 CET 2024) --- */
+/* --- Generated the 28/3/2024 at 1:5 --- */
+/* --- heptagon compiler, version 1.05.00 (compiled fri. jan. 19 2:14:30 CET 2024) --- */
 /* --- Command line: /usr/local/bin/heptc -target c -s main -hepts line_follower.ept --- */
 
 #ifndef LINE_FOLLOWER_H
@@ -67,40 +67,61 @@ typedef struct Line_follower__calculateMotor2_out {
 
 void Line_follower__calculateMotor2_reset(Line_follower__calculateMotor2_mem* self);
 
-void Line_follower__calculateMotor2_step(float pidValue,
+void Line_follower__calculateMotor2_step(float sen[5], float pidValue,
+                                         int count, int flag,
                                          Line_follower__calculateMotor2_out* _out,
                                          Line_follower__calculateMotor2_mem* self);
+
+typedef struct Line_follower__counter_mem {
+  Line_follower__st_2 ck;
+  int pnr;
+  int beaconcount_1;
+  int flg_1;
+  int cnt_2;
+} Line_follower__counter_mem;
+
+typedef struct Line_follower__counter_out {
+  int count;
+  int flag;
+} Line_follower__counter_out;
+
+void Line_follower__counter_reset(Line_follower__counter_mem* self);
+
+void Line_follower__counter_step(float sen[5], int beacon,
+                                 Line_follower__counter_out* _out,
+                                 Line_follower__counter_mem* self);
 
 typedef struct Line_follower__check_out {
   int white_switch;
   int black_switch;
 } Line_follower__check_out;
 
-void Line_follower__check_step(float sen[5], Line_follower__check_out* _out);
+void Line_follower__check_step(float sen[5], int second,
+                               Line_follower__check_out* _out);
 
 typedef struct Line_follower__main_mem {
-  Line_follower__st_2 ck;
-  int v_174;
-  int v_173;
+  Line_follower__st_3 ck;
   int pnr;
-  Line_follower__calculateMotor2_mem calculateMotor2;
   Line_follower__calculateMotor1_mem calculateMotor1;
+  Line_follower__calculateMotor2_mem calculateMotor2;
   Line_follower__calculatePID_mem calculatePID;
+  Line_follower__counter_mem counter;
 } Line_follower__main_mem;
 
 typedef struct Line_follower__main_out {
   int v_l;
   int v_r;
   int dir;
+  int cnt;
   float pidValue;
   int beeping;
-  int delay_Time;
 } Line_follower__main_out;
 
 void Line_follower__main_reset(Line_follower__main_mem* self);
 
 void Line_follower__main_step(int sen0, int sen1, int sen2, int sen3,
-                              int sen4, Line_follower__main_out* _out,
+                              int sen4, int second, int beacon,
+                              Line_follower__main_out* _out,
                               Line_follower__main_mem* self);
 
 #endif // LINE_FOLLOWER_H
