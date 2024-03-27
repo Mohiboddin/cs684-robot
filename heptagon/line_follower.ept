@@ -10,7 +10,7 @@ const t_small_neg: float = -.20.0
 const t_large_pos: float = 70.0
 const t_large_neg: float = -.70.0
 
-const black_weights: float^4 = [0.35, 0.29, 0.415, 0.35]
+const black_weights: float^4 = [0.35, 0.28, 0.405, 0.35]
 const t_small_pos2: float = 8.0
 const t_small_neg2: float = -.8.0
 -- const t_large_pos2: float = 15.0
@@ -96,18 +96,18 @@ let
 		
 		state Nodeone
 			do vl=30; vr=10; diR=0;
-		unless not (sen[0] >. 850.0 and sen[2] <. 700.0 and sen[4] >. 850.0) then Nodeone
-		| (sen[0] >. 850.0 and sen[2] <. 700.0 and sen[4] >. 850.0) then Forward
+		unless not ((sen[0] >. 800.0 and sen[2] <. 700.0 and sen[4] >. 800.0) or (sen[0] >. 800.0 and sen[1] <. 700.0 and sen[2] >. 800.0) or (sen[2] >. 800.0 and sen[3] <. 500.0 and sen[4] >. 800.0)) then Nodeone
+		| ((sen[0] >. 800.0 and sen[2] <. 700.0 and sen[4] >. 800.0) or (sen[0] >. 800.0 and sen[1] <. 700.0 and sen[2] >. 800.0) or (sen[2] >. 800.0 and sen[3] <. 500.0 and sen[4] >. 800.0)) then Forward
 		
 		state Nodeleft
-			do vl=10; vr=30; diR=1;
-		unless not (sen[0] >. 850.0 and sen[2] <. 700.0 and sen[4] >. 850.0) then Nodeleft
-		| (sen[0] >. 850.0 and sen[2] <. 700.0 and sen[4] >. 850.0) then Forward
+			do vl=10; vr=30; diR=0;
+		unless not ((sen[0] >. 800.0 and sen[2] <. 700.0 and sen[4] >. 800.0) or (sen[0] >. 800.0 and sen[1] <. 700.0 and sen[2] >. 800.0) or (sen[2] >. 800.0 and sen[3] <. 500.0 and sen[4] >. 800.0)) then Nodeleft
+		| ((sen[0] >. 800.0 and sen[2] <. 700.0 and sen[4] >. 800.0) or (sen[0] >. 800.0 and sen[1] <. 700.0 and sen[2] >. 800.0) or (sen[2] >. 800.0 and sen[3] <. 500.0 and sen[4] >. 800.0)) then Forward
 		
 		state Noderight
-			do vl=30; vr=10; diR=2;
-		unless not (sen[0] >. 850.0 and sen[2] <. 700.0 and sen[4] >. 850.0) then Noderight
-		| (sen[0] >. 850.0 and sen[2] <. 700.0 and sen[4] >. 850.0) then Forward
+			do vl=30; vr=10; diR=0;
+		unless not ((sen[0] >. 800.0 and sen[2] <. 700.0 and sen[4] >. 800.0) or (sen[0] >. 800.0 and sen[1] <. 700.0 and sen[2] >. 800.0) or (sen[2] >. 800.0 and sen[3] <. 500.0 and sen[4] >. 800.0)) then Noderight
+		| ((sen[0] >. 800.0 and sen[2] <. 700.0 and sen[4] >. 800.0) or (sen[0] >. 800.0 and sen[1] <. 700.0 and sen[2] >. 800.0) or (sen[2] >. 800.0 and sen[3] <. 500.0 and sen[4] >. 800.0)) then Forward
 	end
 	
 tel
@@ -123,7 +123,7 @@ let
 			do cnt = last cnt;
 			   flg = false;
 			   beaconcount = 0;
-		unless ((sen[0] <. 750.0 and sen[1] <. 750.0 and sen[2] <. 750.0 and sen[3] <. 750.0) or (sen[1] <. 750.0 and sen[2] <. 750.0 and sen[3] <. 500.0 and sen[4] <. 750.0) or (sen[1] <. 750.0 and sen[2] <. 750.0 and sen[3] <. 500.0) or (sen[0] <. 750.0 and sen[1] <. 750.0 and sen[2] <. 750.0) or (sen[2] <. 750.0 and sen[3] <. 500.0 and sen[4] <. 750.0)) continue Increment
+		unless (sen[1] <. 750.0 and sen[2] <. 750.0 and sen[3] <. 500.0) continue Increment
 		
 		state Increment
 			do cnt = last cnt + 1;
@@ -146,7 +146,7 @@ let
 	black_switch = if (sen[0] >. 900.0) then true else false;
 tel
 
-node main(sen0, sen1, sen2, sen3, sen4, second: int; beacon: int) returns (v_l, v_r, dir: int; pidValue: float; beeping: bool;)
+node main(sen0, sen1, sen2, sen3, sen4, second: int; beacon: int) returns (v_l, v_r, dir, cnt: int; pidValue: float; beeping: bool)
 var sen: float^5; weights: float^4; error: float; white_switch, black_switch, flag: bool; count: int;
 let
 	sen = [float_of_int(sen0), float_of_int(sen1), float_of_int(sen2), float_of_int(sen3), float_of_int(sen4)];
@@ -155,18 +155,21 @@ let
 	error = calculateError(sen, weights);
 	pidValue = calculatePID(error);
 	(count, flag) = counter(sen, beacon);
-	-- beeping = flag;
-	beeping = if (count > 1) then true else false;
+	cnt = count;
+	-- beeping = black_switch and not white_switch;
+	-- beeping = if (count > 1) then true else false;
 
 	automaton
 		state Whiteline
 			do weights = white_weights;
+			beeping = false;
 		        (v_l, v_r, dir) = calculateMotor1(pidValue);
 		unless black_switch then Blackline
 		
 		state Blackline
 			do weights = black_weights;
+			beeping = true;
 			(v_l, v_r, dir) = calculateMotor2(sen, pidValue, count, flag);
-		unless white_switch then Whiteline	
+		-- unless white_switch then Whiteline	
 	end		
 tel
